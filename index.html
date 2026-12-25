@@ -47,19 +47,11 @@ main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px
 input{width:100%;min-width:0;height:var(--h);border:1.5px solid var(--line);border-radius:10px;background:var(--field);text-align:center;font-size:18px;font-weight:600}
 input:focus{outline:none;border-color:var(--c,var(--brand));box-shadow:0 0 0 2px var(--c,var(--brand));background:var(--card)}
 input::placeholder{color:var(--muted);font-weight:400;font-size:15px}
-.adjust{display:flex;align-items:center;justify-content:center;gap:2px;margin-top:6px}
-.X .adjust,.Y .adjust{gap:16px}
-.step{width:32px;height:40px;border-radius:8px;border:1.5px solid var(--line);font-size:20px}
-.X .step,.Y .step{width:64px}
-.step:active{background:var(--field)}
-.step:disabled{opacity:.35}
-.adjust output{flex:1;min-width:0;text-align:center;font-size:14px;font-weight:700}
-.X .adjust output,.Y .adjust output{flex:0 0 44px}
 .mid{grid-area:mid;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:3px solid var(--brand);border-radius:8px;background:var(--card);padding:4px;min-width:0}
 .mid b{font-size:clamp(17px,5.6vw,26px);color:var(--brand)}
 .mid span{font-size:12px;color:var(--muted)}
 
-@media (max-height:700px){.step{height:34px}}
+@media (max-height:600px){:root{--h:36px}header .icon{height:42px}nav button{height:48px}nav button svg{height:22px}.total{min-height:44px!important}.side{padding:4px 6px!important}}
 
 dialog{margin:auto auto 0;width:100%;max-width:560px;border:0;border-radius:18px 18px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom, 0px) + 14px);background:var(--card);color:var(--text)}
 dialog::backdrop{background:#0007}
@@ -141,7 +133,7 @@ nav button[aria-selected="true"] svg{background:color-mix(in srgb,var(--brand) 1
 var KEY='mascalc.v3', SIDES=['X','A','B','Y'];
 function $(id){return document.getElementById(id)}
 function num(s){return parseFloat(s)||0}
-function blankSide(){return {v:['','',''],adj:0}}
+function blankSide(){return {v:['','','']}}
 function blankFmb(){return {X:blankSide(),A:blankSide(),B:blankSide(),Y:blankSide()}}
 function blankRows(){return [['',''],['',''],['',''],['','']]}
 
@@ -153,20 +145,15 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 $('fmbView').insertAdjacentHTML('beforeend',SIDES.map(function(s){
   return '<div class="side '+s+'"><h2><span>'+s+'</span><span id="t'+s+'"></span></h2><div class="trio">'+
     [0,1,2].map(function(i){return '<input id="'+s+(i+1)+'" data-side="'+s+'" data-i="'+i+'" type="number" step="any" inputmode="decimal" enterkeyhint="next" placeholder="'+s+(i+1)+'" aria-label="'+s+(i+1)+'">'}).join('')+
-    '</div><div class="adjust">'+
-    '<button class="step" data-side="'+s+'" data-d="-0.5" aria-label="Lower '+s+' by 0.5">−</button><output id="o'+s+'"></output>'+
-    '<button class="step" data-side="'+s+'" data-d="0.5" aria-label="Raise '+s+' by 0.5">+</button></div></div>';
+    '</div></div>';
 }).join(''));
 
 function calcFmb(){
   var t={};
   SIDES.forEach(function(s){
     var d=state.fmb[s];
-    t[s]=num(d.v[0])+num(d.v[1])+num(d.v[2])+d.adj;
+    t[s]=num(d.v[0])+num(d.v[1])+num(d.v[2]);
     $('t'+s).textContent=t[s].toFixed(2);
-    $('o'+s).textContent=(d.adj>0?'+':'')+d.adj;
-    var b=document.querySelectorAll('.side.'+s+' .step');
-    b[0].disabled=d.adj<=-5;b[1].disabled=d.adj>=5;
   });
   var avgAB=(t.A+t.B)/2, avgXY=(t.X+t.Y)/2, hv=avgAB*avgXY;
   $('pHV').textContent=hv.toFixed(2);
@@ -235,11 +222,6 @@ $('main').addEventListener('keydown',function(e){
   e.preventDefault();
   var all=[].slice.call(document.querySelectorAll('section:not([hidden]) input')),n=all[all.indexOf(e.target)+1];
   if(n)n.focus();else e.target.blur();
-});
-$('main').addEventListener('click',function(e){
-  var el=e.target.closest('button');if(!el)return;
-  var d=el.dataset;
-  if(d.d){var s=state.fmb[d.side];s.adj=Math.max(-5,Math.min(5,s.adj+Number(d.d)));render();}
 });
 $('addRow').onclick=function(){state.rows.push(['','']);buildRows();render();$('hect'+(state.rows.length-1)).focus();};
 document.querySelectorAll('[role=tab]').forEach(function(t){
