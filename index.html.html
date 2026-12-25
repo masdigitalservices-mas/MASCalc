@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#4b2388">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MAS Calc">
+<title>MAS Calc</title>
+<style>
+:root{
+  --bar:#4b2388;--brand:#5b2e9e;--bg:#f4f3f8;--card:#fff;--text:#1d1830;--muted:#625d75;--line:#dedbe8;--field:#f4f3f8;
+  --x:#27702f;--y:#a94e00;--a:#b3341b;--b:#1561b0;
+}
+[data-theme="dark"]{
+  --bar:#2a1650;--brand:#b99cf5;--bg:#110d1d;--card:#1c1630;--text:#ece8f7;--muted:#a79fc2;--line:#342b52;--field:#261e40;
+  --x:#7fce86;--y:#ffab5e;--a:#ff8f78;--b:#7cbcff;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.app{max-width:560px;height:100vh;height:100dvh;margin:0 auto;display:flex;flex-direction:column}
+
+header{background:var(--bar);color:#fff;display:flex;align-items:center;gap:4px;padding:calc(env(safe-area-inset-top, 0px) + 2px) 8px 2px 16px}
+header h1{font-size:20px;font-weight:700;flex:1}
+.icon{width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
+.icon:active{background:#ffffff2b}
+
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;padding:12px}
+
+/* FMB: inputs sit on the side of the plot they measure */
+:root{--h:clamp(40px,5.8dvh,52px)}
+#fmbView{height:100%;min-height:max-content;display:grid;grid-template:"x x x" auto "a mid b" auto "y y y" auto/minmax(92px,104px) 1fr minmax(92px,104px);align-content:center;gap:8px}
+.X{--c:var(--x)}.Y{--c:var(--y)}.A{--c:var(--a)}.B{--c:var(--b)}
+.side{background:var(--card);border:1.5px solid var(--c);border-radius:12px;padding:6px}
+.side.X{grid-area:x}.side.Y{grid-area:y}.side.A{grid-area:a}.side.B{grid-area:b}
+.side h2{display:flex;justify-content:space-between;font-size:14px;color:var(--c);margin:0 2px 4px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.A .trio,.B .trio{grid-template-columns:1fr}
+input{width:100%;min-width:0;height:var(--h);border:1.5px solid var(--line);border-radius:10px;background:var(--field);text-align:center;font-size:18px;font-weight:600}
+input:focus{outline:none;border-color:var(--c,var(--brand));box-shadow:0 0 0 2px var(--c,var(--brand));background:var(--card)}
+input::placeholder{color:var(--muted);font-weight:400;font-size:15px}
+.adjust{display:flex;align-items:center;justify-content:center;gap:2px;margin-top:6px}
+.X .adjust,.Y .adjust{gap:16px}
+.step{width:32px;height:40px;border-radius:8px;border:1.5px solid var(--line);font-size:20px}
+.X .step,.Y .step{width:64px}
+.step:active{background:var(--field)}
+.step:disabled{opacity:.35}
+.adjust output{flex:1;min-width:0;text-align:center;font-size:14px;font-weight:700}
+.X .adjust output,.Y .adjust output{flex:0 0 44px}
+.mid{grid-area:mid;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:3px solid var(--brand);border-radius:8px;background:var(--card);padding:4px;min-width:0}
+.mid b{font-size:clamp(17px,5.6vw,26px);color:var(--brand)}
+.mid span{font-size:12px;color:var(--muted)}
+
+@media (max-height:700px){.step{height:34px}}
+
+dialog{margin:auto auto 0;width:100%;max-width:560px;border:0;border-radius:18px 18px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom, 0px) + 14px);background:var(--card);color:var(--text)}
+dialog::backdrop{background:#0007}
+dialog h2{display:flex;justify-content:space-between;align-items:center;font-size:17px}
+dialog button{height:44px;padding:0 8px;font-weight:700;color:var(--brand)}
+dl div{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}
+dt{color:var(--muted)}dd{font-weight:700}
+
+.row{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px;margin-bottom:8px;align-items:center}
+.row.head{font-size:13px;font-weight:600;color:var(--muted);text-align:center}
+.row output{text-align:center;font-weight:700;overflow-wrap:anywhere}
+.add{width:100%;height:48px;border:1.5px dashed var(--line);border-radius:10px;font-weight:700;color:var(--brand)}
+.note{font-size:13px;color:var(--muted);margin-top:10px}
+
+.total:disabled{cursor:default;color:inherit}
+.total{width:100%;text-align:left;background:var(--card);border:0;border-top:2px solid var(--brand);padding:4px 16px;min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.total span{font-size:13px;color:var(--muted)}
+.total strong{font-size:26px;line-height:1.15;color:var(--brand);text-align:right}
+.total strong small{font-size:15px;font-weight:600}
+
+nav{display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom, 0px)}
+nav button{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;color:var(--muted)}
+nav button svg{width:52px;height:28px;padding:2px 14px;border-radius:14px}
+nav button[aria-selected="true"]{color:var(--brand)}
+nav button[aria-selected="true"] svg{background:color-mix(in srgb,var(--brand) 18%,transparent)}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom, 0px) + 136px);background:#1d1830;color:#fff;border-radius:10px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:12px;white-space:nowrap;box-shadow:0 4px 16px #0006}
+.toast button{height:44px;padding:0 12px;font-weight:700;color:#cbb5ff}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>MAS Calc</h1>
+    <button class="icon" id="themeBtn" aria-label="Switch light or dark theme">
+      <svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+    </button>
+    <button class="icon" id="resetBtn" aria-label="Clear this screen">
+      <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+    </button>
+  </header>
+
+  <main id="main">
+    <section id="fmbView">
+      <div class="mid"><span>Hori × Vert</span><b id="pHV">0.00</b></div>
+    </section>
+
+    <section id="areaView" hidden>
+      <div class="card">
+        <div class="row head"><div>Hectare</div><div>Are (0–99)</div><div>Acres</div></div>
+        <div id="areaRows"></div>
+        <button class="add" id="addRow">Add row</button>
+        <p class="note">Acres show as acres.cents.fraction</p>
+      </div>
+    </section>
+  </main>
+
+  <button class="total" id="totalBar">
+    <span id="totalLabel">Final area<br>Tap for details</span>
+    <strong id="totalValue" aria-live="polite">0.00</strong>
+  </button>
+
+  <nav role="tablist">
+    <button role="tab" data-tab="fmb" aria-selected="true">
+      <svg viewBox="0 0 24 24"><path d="M4 7l13-3 3 13-14 3z"/></svg>FMB
+    </button>
+    <button role="tab" data-tab="area" aria-selected="false">
+      <svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 12h18M10 5v14"/></svg>Area
+    </button>
+  </nav>
+</div>
+<dialog id="sheet">
+  <h2>Full calculation <button id="closeSheet">Close</button></h2>
+  <dl id="details"></dl>
+</dialog>
+<div class="toast" id="toast" role="status" hidden><span>Cleared</span><button id="undoBtn">Undo</button></div>
+
+<script>
+var KEY='mascalc.v3', SIDES=['X','A','B','Y'];
+function $(id){return document.getElementById(id)}
+function num(s){return parseFloat(s)||0}
+function blankSide(){return {v:['','',''],adj:0}}
+function blankFmb(){return {X:blankSide(),A:blankSide(),B:blankSide(),Y:blankSide()}}
+function blankRows(){return [['',''],['',''],['',''],['','']]}
+
+var state={tab:'fmb',theme:'light',fmb:blankFmb(),rows:blankRows()};
+try{var saved=JSON.parse(localStorage.getItem(KEY));if(saved&&saved.fmb&&saved.rows)state=saved;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+
+/* ---------- FMB (same formulas as the original) ---------- */
+$('fmbView').insertAdjacentHTML('beforeend',SIDES.map(function(s){
+  return '<div class="side '+s+'"><h2><span>'+s+'</span><span id="t'+s+'"></span></h2><div class="trio">'+
+    [0,1,2].map(function(i){return '<input id="'+s+(i+1)+'" data-side="'+s+'" data-i="'+i+'" type="number" step="any" inputmode="decimal" enterkeyhint="next" placeholder="'+s+(i+1)+'" aria-label="'+s+(i+1)+'">'}).join('')+
+    '</div><div class="adjust">'+
+    '<button class="step" data-side="'+s+'" data-d="-0.5" aria-label="Lower '+s+' by 0.5">−</button><output id="o'+s+'"></output>'+
+    '<button class="step" data-side="'+s+'" data-d="0.5" aria-label="Raise '+s+' by 0.5">+</button></div></div>';
+}).join(''));
+
+function calcFmb(){
+  var t={};
+  SIDES.forEach(function(s){
+    var d=state.fmb[s];
+    t[s]=num(d.v[0])+num(d.v[1])+num(d.v[2])+d.adj;
+    $('t'+s).textContent=t[s].toFixed(2);
+    $('o'+s).textContent=(d.adj>0?'+':'')+d.adj;
+    var b=document.querySelectorAll('.side.'+s+' .step');
+    b[0].disabled=d.adj<=-5;b[1].disabled=d.adj>=5;
+  });
+  var avgAB=(t.A+t.B)/2, avgXY=(t.X+t.Y)/2, hv=avgAB*avgXY;
+  $('pHV').textContent=hv.toFixed(2);
+  $('details').innerHTML=[['Side A total',t.A],['Side B total',t.B],['Sum A + B',t.A+t.B],['Average A, B',avgAB],
+    ['Side X total',t.X],['Side Y total',t.Y],['Sum X + Y',t.X+t.Y],['Average X, Y',avgXY],['Hori × Vert',hv]]
+    .map(function(r){return '<div><dt>'+r[0]+'</dt><dd>'+r[1].toFixed(2)+'</dd></div>'}).join('');
+  return hv/40.46;
+}
+
+/* ---------- Area ---------- */
+function fmtAcres(acres){
+  var n=Math.round(acres*100000), frac=String(n%100000).padStart(5,'0');
+  return Math.floor(n/100000)+'.'+frac.slice(0,2)+'.'+(frac.slice(2).replace(/0+$/,'')||'0');
+}
+function toAcres(h,a){return h*2.471+a*2.471/100}
+function buildRows(){
+  $('areaRows').innerHTML=state.rows.map(function(r,i){
+    return '<div class="row"><input id="hect'+i+'" data-row="'+i+'" data-k="0" type="number" step="any" inputmode="decimal" enterkeyhint="next" placeholder="0" aria-label="Row '+(i+1)+' hectare">'+
+      '<input id="are'+i+'" data-row="'+i+'" data-k="1" type="text" inputmode="numeric" enterkeyhint="next" maxlength="2" placeholder="00" aria-label="Row '+(i+1)+' are">'+
+      '<output id="acre'+i+'"></output></div>';
+  }).join('');
+  state.rows.forEach(function(r,i){$('hect'+i).value=r[0];$('are'+i).value=r[1];});
+}
+function calcArea(){
+  var tH=0,tA=0;
+  state.rows.forEach(function(r,i){
+    var h=num(r[0]),a=num(r[1]);
+    tH+=h;tA+=a;
+    $('acre'+i).textContent=(r[0]||r[1])?fmtAcres(toAcres(h,a)):'–';
+  });
+  tH+=Math.floor(tA/100);tA%=100;
+  var ac=fmtAcres(toAcres(tH,tA)), p=ac.split('.');
+  return {words:parseInt(p[0],10)+' Ac '+parseInt(p[1],10)+' Ct',acres:ac,
+    hect:+tH.toFixed(5)+'.'+String(tA).padStart(2,'0')+'.00'};
+}
+
+/* ---------- screen ---------- */
+function render(){
+  var fmb=state.tab==='fmb';
+  $('totalBar').disabled=!fmb;
+  $('fmbView').hidden=!fmb;$('areaView').hidden=fmb;
+  document.querySelectorAll('[role=tab]').forEach(function(t){t.setAttribute('aria-selected',t.dataset.tab===state.tab)});
+  var cent=calcFmb(), area=calcArea();
+  $('totalLabel').innerHTML=fmb?'Final area<br>Tap for details':'Total '+area.hect+' ha<br>'+area.acres+' acres';
+  $('totalValue').innerHTML=fmb?cent.toFixed(2)+' <small>cent</small>':area.words;
+  document.documentElement.dataset.theme=state.theme;
+  document.querySelector('meta[name="theme-color"]').content=state.theme==='dark'?'#2a1650':'#4b2388';
+  save();
+}
+function fill(){
+  SIDES.forEach(function(s){[0,1,2].forEach(function(i){$(s+(i+1)).value=state.fmb[s].v[i]})});
+  buildRows();render();
+}
+
+$('main').addEventListener('input',function(e){
+  var el=e.target,d=el.dataset;
+  if(d.side){state.fmb[d.side].v[d.i]=el.value;}
+  else if(d.row){
+    if(d.k==='1')el.value=el.value.replace(/[^0-9]/g,'').slice(0,2);
+    state.rows[d.row][d.k]=el.value;
+  }
+  render();
+});
+$('main').addEventListener('keydown',function(e){
+  if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;
+  e.preventDefault();
+  var all=[].slice.call(document.querySelectorAll('section:not([hidden]) input')),n=all[all.indexOf(e.target)+1];
+  if(n)n.focus();else e.target.blur();
+});
+$('main').addEventListener('click',function(e){
+  var el=e.target.closest('button');if(!el)return;
+  var d=el.dataset;
+  if(d.d){var s=state.fmb[d.side];s.adj=Math.max(-5,Math.min(5,s.adj+Number(d.d)));render();}
+});
+$('addRow').onclick=function(){state.rows.push(['','']);buildRows();render();$('hect'+(state.rows.length-1)).focus();};
+document.querySelectorAll('[role=tab]').forEach(function(t){
+  t.onclick=function(){state.tab=t.dataset.tab;render();$('main').scrollTop=0;};
+});
+$('totalBar').onclick=function(){$('sheet').showModal()};
+$('closeSheet').onclick=function(){$('sheet').close()};
+$('themeBtn').onclick=function(){state.theme=state.theme==='dark'?'light':'dark';render();};
+
+var backup,timer;
+$('resetBtn').onclick=function(){
+  var k=state.tab==='fmb'?'fmb':'rows';
+  var empty=k==='fmb'?blankFmb():blankRows();
+  if(JSON.stringify(state[k])===JSON.stringify(empty))return;
+  backup={k:k,data:state[k]};state[k]=empty;fill();
+  $('toast').hidden=false;clearTimeout(timer);
+  timer=setTimeout(function(){$('toast').hidden=true},5000);
+};
+$('undoBtn').onclick=function(){state[backup.k]=backup.data;$('toast').hidden=true;fill();};
+
+fill();
+</script>
+</body>
+</html>
