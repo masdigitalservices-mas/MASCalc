@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MAS Calc">
 <title>MAS Calc</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 :root{
   --bar:#4b2388;--brand:#5b2e9e;--bg:#f4f3f8;--card:#fff;--text:#1d1830;--muted:#625d75;--line:#dedbe8;--field:#f4f3f8;
@@ -80,6 +83,23 @@ nav button[aria-selected="true"] svg{background:color-mix(in srgb,var(--brand) 1
 
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom, 0px) + 136px);background:#1d1830;color:#fff;border-radius:10px;padding:4px 6px 4px 16px;display:flex;align-items:center;gap:12px;white-space:nowrap;box-shadow:0 4px 16px #0006}
 .toast button{height:44px;padding:0 12px;font-weight:700;color:#cbb5ff}
+
+/* result banner and bottom menu */
+.total{border:0;background:linear-gradient(120deg,#6d38b8,#3d1a75);color:#fff;border-radius:18px 18px 0 0;position:relative;isolation:isolate;overflow:hidden}
+.total:disabled{color:#fff}
+.total::after{content:'';position:absolute;z-index:-1;left:34%;top:-14px;width:96px;height:80px;background:#ffffff14;border:1.5px solid #ffffff38;clip-path:polygon(12% 8%,92% 0,100% 82%,0 100%)}
+.total span{color:#e3d6fb}
+.total strong{color:#ffd66b}
+.total strong small{color:#fff}
+nav{background:#e9e1fa;border-top:0;gap:8px;padding:6px 10px calc(env(safe-area-inset-bottom, 0px) + 6px)}
+nav button{height:46px;flex-direction:row;gap:8px;border-radius:14px;font-size:14px;color:#4b2388;background:#fff}
+nav button svg{width:22px;height:22px;padding:0;border-radius:0}
+nav button[aria-selected="true"]{background:#5b2e9e;color:#fff}
+nav button[aria-selected="true"] svg{background:none}
+[data-theme="dark"] nav{background:#1c1630}
+[data-theme="dark"] nav button{background:#2a2147;color:#cbb8f5}
+[data-theme="dark"] nav button[aria-selected="true"]{background:#b99cf5;color:#1c1036}
+@media (max-height:600px){nav button{height:42px}nav button svg{height:20px}}
 </style>
 </head>
 <body>
@@ -243,6 +263,8 @@ $('resetBtn').onclick=function(){
 $('undoBtn').onclick=function(){state[backup.k]=backup.data;$('toast').hidden=true;fill();};
 
 fill();
+
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
 </script>
 </body>
 </html>
